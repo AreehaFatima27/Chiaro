@@ -46,9 +46,15 @@ Route::middleware('auth')->prefix('recruiter')->name('recruiter.')->group(functi
 });
 
 // Admin protected routes
+// Admin protected routes
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
     Route::get('/recruiters', [AdminController::class, 'pendingRecruiters'])->name('recruiters');
     Route::post('/recruiters/{user_id}/approve', [AdminController::class, 'approveRecruiter'])->name('recruiters.approve');
     Route::post('/recruiters/{user_id}/reject', [AdminController::class, 'rejectRecruiter'])->name('recruiters.reject');
+
+    // Drill-down pages
+    Route::get('/users', [AdminController::class, 'allUsers'])->name('users');
+    Route::get('/jobs', [AdminController::class, 'allJobs'])->name('jobs');
+    Route::get('/applications', [AdminController::class, 'allApplications'])->name('applications');
 });

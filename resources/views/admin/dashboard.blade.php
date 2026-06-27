@@ -12,6 +12,8 @@
         h1 { font-size: 1.8rem; margin-bottom: 1.5rem; }
         .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem; }
         .stat-card { background: #fff; border: 1px solid #D9D3CB; padding: 1.2rem; border-radius: 12px; text-align: center; }
+        .stat-card-link { text-decoration: none; color: inherit; display: block; transition: transform 0.15s; }
+        .stat-card-link:hover { transform: translateY(-2px); }
         .stat-num { font-size: 2rem; font-weight: 600; color: #B85042; }
         .stat-label { color: #5C544F; font-size: 0.85rem; }
         .pending-alert { background: #FAEEDA; border-left: 4px solid #C97B3F; padding: 1rem 1.5rem; border-radius: 8px; margin-bottom: 1.5rem; color: #7A4E1F; }
@@ -25,6 +27,9 @@
         <span class="nav-brand">Chiaro · Admin</span>
         <div>
             <a href="{{ route('admin.dashboard') }}">Dashboard</a>
+            <a href="{{ route('admin.users') }}">Users</a>
+            <a href="{{ route('admin.jobs') }}">Jobs</a>
+            <a href="{{ route('admin.applications') }}">Applications</a>
             <a href="{{ route('admin.recruiters') }}">Recruiters</a>
             <form method="POST" action="{{ route('logout') }}" style="display:inline;">
                 @csrf
@@ -44,11 +49,19 @@
         @endif
 
         <div class="stats">
-            <div class="stat-card"><div class="stat-num">{{ $totalUsers }}</div><div class="stat-label">Total users</div></div>
-            <div class="stat-card"><div class="stat-num">{{ $totalJobs }}</div><div class="stat-label">Active jobs</div></div>
-            <div class="stat-card"><div class="stat-num">{{ $totalApps }}</div><div class="stat-label">Applications</div></div>
-            <div class="stat-card"><div class="stat-num">{{ $pendingRecruiters }}</div><div class="stat-label">Pending recruiters</div></div>
-        </div>
+    <a href="{{ route('admin.users') }}" class="stat-card-link">
+        <div class="stat-card"><div class="stat-num">{{ $totalUsers }}</div><div class="stat-label">Total users</div></div>
+    </a>
+    <a href="{{ route('admin.jobs') }}" class="stat-card-link">
+        <div class="stat-card"><div class="stat-num">{{ $totalJobs }}</div><div class="stat-label">Active jobs</div></div>
+    </a>
+    <a href="{{ route('admin.applications') }}" class="stat-card-link">
+        <div class="stat-card"><div class="stat-num">{{ $totalApps }}</div><div class="stat-label">Applications</div></div>
+    </a>
+    <a href="{{ route('admin.recruiters') }}" class="stat-card-link">
+        <div class="stat-card"><div class="stat-num">{{ $pendingRecruiters }}</div><div class="stat-label">Pending recruiters</div></div>
+    </a>
+         </div>
 
         <div class="action-card">
             <h3>Quick Actions</h3>

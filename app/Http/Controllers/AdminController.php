@@ -44,4 +44,47 @@ class AdminController extends Controller
         DB::update("UPDATE users SET status = 'rejected' WHERE user_id = ? AND role = 'recruiter'", [$userId]);
         return redirect()->route('admin.recruiters')->with('success', 'Recruiter rejected.');
     }
+
+    public function allUsers()
+    {
+        $users = DB::select("
+            SELECT u.user_id, u.full_name, u.email, u.role, u.status, u.company_name, u.created_at,
+                   (SELECT COUNT(*) FROM user_skills WHERE user_id = u.user_id) AS skill_count,
+                   (SELECT COUNT(*) FROM applications WHERE user_id = u.user_id) AS app_count
+            FROM users u
+            ORDER BY u.created_at DESC
+        ");
+
+        return view('admin.users', ['users' => $users]);
+    }
+
+    public function allJobs()
+    {
+        $jobs = DB::select("
+            SELECT j.job_id, j.title, j.company, j.location, j.job_type, j.posted_at, j.is_active,
+                   u.full_name AS recruiter_name,
+                   (SELECT COUNT(*) FROM applications WHERE job_id = j.job_id) AS app_count,
+                   (SELECT COUNT(*) FROM job_skills WHERE job_id = j.job_id) AS skill_count
+            FROM jobs j
+            LEFT JOIN users u ON j.recruiter_id = u.user_id
+            ORDER BY j.posted_at DESC
+        ");
+
+        return view('admin.jobs', ['jobs' => $jobs]);
+    }
+
+    public function allApplications()
+    {
+        $applications = DB::select("
+            SELECT a.application_id, a.match_percentage, a.status, a.applied_at,
+                   u.full_name AS applicant_name, u.email AS applicant_email,
+                   j.title AS job_title, j.company AS job_company, j.location AS job_location
+            FROM applications a
+            JOIN users u ON a.user_id = u.user_id
+            JOIN jobs j ON a.job_id = j.job_id
+            ORDER BY a.applied_at DESC
+        ");
+
+        return view('admin.applications', ['applications' => $applications]);
+    }
 }
