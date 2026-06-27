@@ -22,7 +22,6 @@ class AuthController extends Controller
             'full_name' => 'required|string|max:100',
             'email'     => 'required|email|unique:users,email',
             'password'  => 'required|min:6',
-            
         ]);
 
         User::create([
@@ -30,7 +29,6 @@ class AuthController extends Controller
             'email'         => $validated['email'],
             'password_hash' => Hash::make($validated['password']),
             'role'          => 'jobseeker',
-            
         ]);
 
         return redirect()->route('login')->with('success', 'Account created. Please log in.');
@@ -42,7 +40,7 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    // Handle login submission
+    // Handle login submission (with role-based redirect)
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -52,12 +50,32 @@ class AuthController extends Controller
 
         $user = User::where('email', $credentials['email'])->first();
 
-        if ($user && Hash::check($credentials['password'], $user->password_hash)) {
-            Auth::login($user);
-            return redirect()->route('dashboard');
+        if (!$user || !Hash::check($credentials['password'], $user->password_hash)) {
+            return back()->withErrors(['email' => 'Invalid email or password.'])->withInput();
         }
 
-        return back()->withErrors(['email' => 'Invalid email or password.'])->withInput();
+        // Block pending recruiters
+        if ($user->role === 'recruiter' && $user->status === 'pending') {
+            return back()->withErrors([
+                'email' => 'Your recruiter account is awaiting admin approval. You will be notified once approved.'
+            ])->withInput();
+        }
+
+        // Block rejected users
+        if ($user->status === 'rejected') {
+            return back()->withErrors([
+                'email' => 'Your account has been rejected. Please contact support.'
+            ])->withInput();
+        }
+
+        Auth::login($user);
+
+        // Role-based redirect
+        return match ($user->role) {
+            'admin'     => redirect()->route('admin.dashboard'),
+            'recruiter' => redirect()->route('recruiter.dashboard'),
+            default     => redirect()->route('dashboard'),
+        };
     }
 
     // Logout

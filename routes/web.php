@@ -5,12 +5,15 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SkillController;
 use App\Http\Controllers\JobController;
+use App\Http\Controllers\RecruiterController;
+use App\Http\Controllers\AdminController;
+
 // Public routes
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route('login');
 });
 
-// Auth routes
+// Auth routes — jobseeker
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'register']);
 
@@ -19,7 +22,11 @@ Route::post('/login', [AuthController::class, 'login']);
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Protected routes (only for logged-in users)
+// Recruiter signup (public — anyone can apply to become recruiter)
+Route::get('/recruiter/register', [RecruiterController::class, 'showRegister'])->name('recruiter.register');
+Route::post('/recruiter/register', [RecruiterController::class, 'register']);
+
+// Jobseeker protected routes
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
@@ -27,7 +34,21 @@ Route::middleware('auth')->group(function () {
     Route::post('/skills/add', [SkillController::class, 'add'])->name('skills.add');
     Route::post('/skills/remove', [SkillController::class, 'remove'])->name('skills.remove');
 
-    // Job routes
     Route::get('/jobs/{job_id}', [JobController::class, 'show'])->name('jobs.show');
     Route::post('/jobs/{job_id}/apply', [JobController::class, 'apply'])->name('jobs.apply');
+});
+
+// Recruiter protected routes
+Route::middleware('auth')->prefix('recruiter')->name('recruiter.')->group(function () {
+    Route::get('/dashboard', [RecruiterController::class, 'dashboard'])->name('dashboard');
+    Route::get('/jobs/new', [RecruiterController::class, 'showPostJob'])->name('jobs.new');
+    Route::post('/jobs', [RecruiterController::class, 'postJob'])->name('jobs.store');
+});
+
+// Admin protected routes
+Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/recruiters', [AdminController::class, 'pendingRecruiters'])->name('recruiters');
+    Route::post('/recruiters/{user_id}/approve', [AdminController::class, 'approveRecruiter'])->name('recruiters.approve');
+    Route::post('/recruiters/{user_id}/reject', [AdminController::class, 'rejectRecruiter'])->name('recruiters.reject');
 });
