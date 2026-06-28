@@ -137,4 +137,67 @@ public function bench($jobId, \App\Services\MatchService $matchService)
         'candidates' => $candidates,
     ]);
 }
+/**
+ * Show all applications for a specific job posted by this recruiter
+ */
+public function applications($jobId)
+{
+    $user = Auth::user();
+
+    // Verify the job belongs to this recruiter
+    $job = DB::select("SELECT job_id, title, recruiter_id FROM jobs WHERE job_id = ?", [$jobId]);
+
+    if (empty($job)) {
+        abort(404, 'Job not found');
+    }
+
+    if ($job[0]->recruiter_id !== $user->user_id) {
+        abort(403, 'You can only review applications for your own jobs');
+    }
+
+    // Get all applications for this job with applicant details
+    $applications = DB::select("
+        SELECT a.application_id, a.match_percentage, a.status, a.applied_at,
+               u.user_id, u.full_name, u.email
+        FROM applications a
+        JOIN users u ON a.user_id = u.user_id
+        WHERE a.job_id = ?
+        ORDER BY a.match_percentage DESC, a.applied_at DESC
+    ", [$jobId]);
+
+    return view('recruiter.applications', [
+        'job'          => $job[0],
+        'applications' => $applications,
+    ]);
+}
+
+/**
+ * Update application status (accept/reject/reviewed)
+ */
+public function updateApplicationStatus(Request $request, $applicationId)
+{
+    $validated = $request->validate([
+        'status' => 'required|in:reviewed,accepted,rejected',
+    ]);
+
+    $user = Auth::user();
+
+    // Verify this application belongs to a job posted by this recruiter
+    $check = DB::select("
+        SELECT a.application_id, j.job_id
+        FROM applications a
+        JOIN jobs j ON a.job_id = j.job_id
+        WHERE a.application_id = ? AND j.recruiter_id = ?
+    ", [$applicationId, $user->user_id]);
+
+    if (empty($check)) {
+        abort(403, 'You cannot update this application');
+    }
+
+    DB::update("UPDATE applications SET status = ? WHERE application_id = ?", [
+        $validated['status'], $applicationId
+    ]);
+
+    return back()->with('success', "Application marked as {$validated['status']}.");
+}
 }

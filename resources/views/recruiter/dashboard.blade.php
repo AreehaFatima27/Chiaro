@@ -60,13 +60,16 @@
 
         @forelse ($jobs as $job)
         <div class="job-card">
-            <div style="flex: 1;">
+          <div style="flex: 1;">
             <div class="job-title">{{ $job->title }}</div>
             <div class="job-meta">{{ $job->location }} · {{ $job->job_type }} · {{ $job->app_count }} applications</div>
+          </div>
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="{{ route('recruiter.jobs.applications', $job->job_id) }}" style="background: #fff; color: #B85042; border: 1px solid #B85042; padding: 0.5rem 1rem; border-radius: 8px; text-decoration: none; font-weight: 500; font-size: 0.85rem; white-space: nowrap;">Applications ({{ $job->app_count }})</a>
+            <a href="{{ route('recruiter.jobs.bench', $job->job_id) }}" style="background: #B85042; color: #fff; padding: 0.5rem 1rem; border-radius: 8px; text-decoration: none; font-weight: 500; font-size: 0.85rem; white-space: nowrap;">★ View Bench</a>
         </div>
-        <a href="{{ route('recruiter.jobs.bench', $job->job_id) }}" style="background: #B85042; color: #fff; padding: 0.5rem 1.2rem; border-radius: 8px; text-decoration: none; font-weight: 500; font-size: 0.9rem; white-space: nowrap;">★ View Bench</a>
-    </div>
-         @empty
+        </div>
+        @empty
             <div class="empty">You haven't posted any jobs yet. <br>Click "Post a New Job" to get started.</div>
         @endforelse
     </div>

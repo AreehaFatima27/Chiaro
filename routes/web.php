@@ -8,9 +8,9 @@ use App\Http\Controllers\JobController;
 use App\Http\Controllers\RecruiterController;
 use App\Http\Controllers\AdminController;
 
-// Public routes
+// Landing page
 Route::get('/', function () {
-    return redirect()->route('login');
+    return view('landing');
 });
 
 // Auth routes — jobseeker
@@ -22,7 +22,7 @@ Route::post('/login', [AuthController::class, 'login']);
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Recruiter signup (public — anyone can apply to become recruiter)
+// Recruiter signup (public)
 Route::get('/recruiter/register', [RecruiterController::class, 'showRegister'])->name('recruiter.register');
 Route::post('/recruiter/register', [RecruiterController::class, 'register']);
 
@@ -44,9 +44,10 @@ Route::middleware('auth')->prefix('recruiter')->name('recruiter.')->group(functi
     Route::get('/jobs/new', [RecruiterController::class, 'showPostJob'])->name('jobs.new');
     Route::post('/jobs', [RecruiterController::class, 'postJob'])->name('jobs.store');
     Route::get('/jobs/{job_id}/bench', [RecruiterController::class, 'bench'])->name('jobs.bench');
+    Route::get('/jobs/{job_id}/applications', [RecruiterController::class, 'applications'])->name('jobs.applications');
+    Route::post('/applications/{application_id}/status', [RecruiterController::class, 'updateApplicationStatus'])->name('applications.status');
 });
 
-// Admin protected routes
 // Admin protected routes
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
@@ -54,7 +55,6 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::post('/recruiters/{user_id}/approve', [AdminController::class, 'approveRecruiter'])->name('recruiters.approve');
     Route::post('/recruiters/{user_id}/reject', [AdminController::class, 'rejectRecruiter'])->name('recruiters.reject');
 
-    // Drill-down pages
     Route::get('/users', [AdminController::class, 'allUsers'])->name('users');
     Route::get('/jobs', [AdminController::class, 'allJobs'])->name('jobs');
     Route::get('/applications', [AdminController::class, 'allApplications'])->name('applications');

@@ -9,16 +9,17 @@ class User extends Authenticatable
 {
     use Notifiable;
 
-    // Match your existing Supabase table
     protected $table = 'users';
     protected $primaryKey = 'user_id';
-    public $timestamps = false; // Your table has created_at but no updated_at
+    public $timestamps = false;
 
     protected $fillable = [
         'full_name',
         'email',
         'password_hash',
         'role',
+        'status',
+        'company_name',
         'location',
     ];
 
@@ -26,7 +27,6 @@ class User extends Authenticatable
         'password_hash',
     ];
 
-    // Tell Laravel to use 'password_hash' instead of 'password' for auth
     public function getAuthPassword()
     {
         return $this->password_hash;
