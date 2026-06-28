@@ -110,4 +110,31 @@ class RecruiterController extends Controller
 
         return redirect()->route('recruiter.dashboard')->with('success', 'Job posted successfully!');
     }
+    /**
+ * Show the Verified Bench — pre-matched candidates for a specific job
+ */
+public function bench($jobId, \App\Services\MatchService $matchService)
+{
+    $user = Auth::user();
+
+    // Get the job
+    $job = $matchService->getJobById($jobId);
+
+    if (!$job) {
+        abort(404, 'Job not found');
+    }
+
+    // Verify this job belongs to the logged-in recruiter
+    if ($job['recruiter_id'] !== $user->user_id) {
+        abort(403, 'You can only view bench for your own jobs');
+    }
+
+    // Get matched candidates (reverse matching)
+    $candidates = $matchService->getCandidatesForJob($jobId, 30); // 30% minimum match
+
+    return view('recruiter.bench', [
+        'job'        => $job,
+        'candidates' => $candidates,
+    ]);
+}
 }

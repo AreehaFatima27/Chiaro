@@ -43,6 +43,7 @@ Route::middleware('auth')->prefix('recruiter')->name('recruiter.')->group(functi
     Route::get('/dashboard', [RecruiterController::class, 'dashboard'])->name('dashboard');
     Route::get('/jobs/new', [RecruiterController::class, 'showPostJob'])->name('jobs.new');
     Route::post('/jobs', [RecruiterController::class, 'postJob'])->name('jobs.store');
+    Route::get('/jobs/{job_id}/bench', [RecruiterController::class, 'bench'])->name('jobs.bench');
 });
 
 // Admin protected routes

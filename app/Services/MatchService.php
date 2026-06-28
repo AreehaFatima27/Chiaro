@@ -138,4 +138,97 @@ public function hasApplied($userId, $jobId)
 
     return !empty($result);
 }
+/**
+ * REVERSE MATCHING: Find all candidates matched to a specific job.
+ * This powers the Verified Bench feature.
+ * Returns candidates ranked by match percentage (highest first).
+ */
+public function getCandidatesForJob($jobId, $minMatchPercentage = 30)
+{
+    // Get all skills this job requires
+    $jobSkills = DB::select("
+        SELECT s.skill_id, s.skill_name
+        FROM job_skills js
+        JOIN skills s ON js.skill_id = s.skill_id
+        WHERE js.job_id = ?
+    ", [$jobId]);
+
+    if (empty($jobSkills)) {
+        return [];
+    }
+
+    $jobSkillIds = collect($jobSkills)->pluck('skill_id')->toArray();
+    $totalRequired = count($jobSkillIds);
+
+    // Get all jobseekers (active, not admin/recruiter)
+    $candidates = DB::select("
+        SELECT user_id, full_name, email, created_at
+        FROM users
+        WHERE role = 'jobseeker' AND status = 'active'
+    ");
+
+    $results = [];
+
+    foreach ($candidates as $candidate) {
+        // Get this candidate's skills
+        $candidateSkills = DB::select("
+            SELECT s.skill_id, s.skill_name, us.proficiency_level
+            FROM user_skills us
+            JOIN skills s ON us.skill_id = s.skill_id
+            WHERE us.user_id = ?
+        ", [$candidate->user_id]);
+
+        if (empty($candidateSkills)) continue; // Skip users with no skills
+
+        $candidateSkillIds = collect($candidateSkills)->pluck('skill_id')->toArray();
+
+        // Find overlap
+        $matched = [];
+        $missing = [];
+        foreach ($jobSkills as $skill) {
+            if (in_array($skill->skill_id, $candidateSkillIds)) {
+                $matched[] = $skill->skill_name;
+            } else {
+                $missing[] = $skill->skill_name;
+            }
+        }
+
+        $matchPercentage = round((count($matched) / $totalRequired) * 100, 1);
+
+        // Only include candidates above the threshold
+        if ($matchPercentage < $minMatchPercentage) continue;
+
+        $results[] = [
+            'user_id'          => $candidate->user_id,
+            'full_name'        => $candidate->full_name,
+            'email'            => $candidate->email,
+            'created_at'       => $candidate->created_at,
+            'match_percentage' => $matchPercentage,
+            'matched_skills'   => $matched,
+            'missing_skills'   => $missing,
+            'total_skills'     => count($candidateSkills),
+        ];
+    }
+
+    // Sort by match percentage (highest first)
+    usort($results, function ($a, $b) {
+        return $b['match_percentage'] <=> $a['match_percentage'];
+    });
+
+    return $results;
+}
+
+/**
+ * Get job details by ID (for the bench page header)
+ */
+public function getJobById($jobId)
+{
+    $jobs = DB::select("
+        SELECT job_id, title, company, location, job_type, description, recruiter_id
+        FROM jobs
+        WHERE job_id = ?
+    ", [$jobId]);
+
+    return !empty($jobs) ? (array) $jobs[0] : null;
+}
 }
