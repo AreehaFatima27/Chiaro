@@ -36,6 +36,8 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/jobs/{job_id}', [JobController::class, 'show'])->name('jobs.show');
     Route::post('/jobs/{job_id}/apply', [JobController::class, 'apply'])->name('jobs.apply');
+
+    Route::get('/applications', [JobController::class, 'myApplications'])->name('applications.mine');
 });
 
 // Recruiter protected routes

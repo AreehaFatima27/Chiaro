@@ -54,4 +54,23 @@ class JobController extends Controller
         return redirect()->route('jobs.show', $jobId)
             ->with('success', 'Application submitted! Recruiters can now see your profile.');
     }
+
+    /**
+ * Show all applications submitted by the current jobseeker
+ */
+public function myApplications()
+{
+    $userId = Auth::id();
+
+    $applications = DB::select("
+        SELECT a.application_id, a.match_percentage, a.status, a.applied_at,
+               j.job_id, j.title, j.company, j.location, j.job_type
+        FROM applications a
+        JOIN jobs j ON a.job_id = j.job_id
+        WHERE a.user_id = ?
+        ORDER BY a.applied_at DESC
+    ", [$userId]);
+
+    return view('my_applications', ['applications' => $applications]);
+}
 }

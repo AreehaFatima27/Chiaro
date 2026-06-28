@@ -118,6 +118,7 @@
         <div>
             <a href="/dashboard">Dashboard</a>
             <a href="/skills">My Skills</a>
+            <a href="{{ route('applications.mine') }}">My Applications</a>
             <form method="POST" action="{{ route('logout') }}" style="display:inline;">
                 @csrf
                 <button class="logout-btn" type="submit">Logout</button>
