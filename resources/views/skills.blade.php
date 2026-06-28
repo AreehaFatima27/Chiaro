@@ -82,32 +82,6 @@
             margin-bottom: 0.6rem;
             font-weight: 600;
         }
-        .add-skill-form {
-            display: flex;
-            gap: 0.6rem;
-            align-items: center;
-            background: #F3EEE6;
-            padding: 0.8rem 1rem;
-            border-radius: 8px;
-            margin-bottom: 1rem;
-        }
-        .add-skill-form select, .add-skill-form button {
-            padding: 0.5rem 0.7rem;
-            border: 1px solid #D9D3CB;
-            border-radius: 6px;
-            font-family: inherit;
-            font-size: 0.9rem;
-            background: #fff;
-        }
-        .add-skill-form select { flex: 1; }
-        .add-skill-form button {
-            background: #B85042;
-            color: #fff;
-            border: none;
-            cursor: pointer;
-            font-weight: 500;
-        }
-        .add-skill-form button:hover { background: #A04535; }
         .skill-badge-available {
             display: inline-block;
             background: #F3EEE6;
@@ -179,27 +153,134 @@
         {{-- Add new skill --}}
         <div class="card">
             <h2>Add a skill</h2>
-            <form method="POST" action="{{ route('skills.add') }}" class="add-skill-form">
+
+            <form method="POST" action="{{ route('skills.add') }}" id="add-skill-form">
                 @csrf
-                <select name="skill_id" required>
-                    <option value="">Choose a skill...</option>
-                    @foreach ($skillsByCategory as $category => $skills)
-                        <optgroup label="{{ $category }}">
+                <input type="hidden" name="skill_id" id="selected-skill-id" required>
+
+                <div style="position: relative; margin-bottom: 0.6rem;">
+                    <input
+                        type="text"
+                        id="skill-search"
+                        placeholder="Type to search and select a skill..."
+                        autocomplete="off"
+                        style="width: 100%; padding: 0.6rem 0.8rem; border: 1px solid #D9D3CB; border-radius: 6px; font-family: inherit; font-size: 0.95rem; box-sizing: border-box;"
+                    >
+                    <div id="skill-results" style="display: none; position: absolute; top: 100%; left: 0; right: 0; max-height: 240px; overflow-y: auto; background: #fff; border: 1px solid #D9D3CB; border-radius: 6px; margin-top: 4px; z-index: 10; box-shadow: 0 4px 12px rgba(0,0,0,0.08);"></div>
+                </div>
+
+                <div id="selected-skill-display" style="display: none; padding: 0.5rem 0.8rem; background: #DCEEDB; color: #2D5B2C; border-radius: 6px; margin-bottom: 0.6rem; font-size: 0.9rem;">
+                    Selected: <strong id="selected-skill-name"></strong>
+                    <button type="button" id="clear-selection" style="float: right; background: none; border: none; color: #2D5B2C; cursor: pointer; font-size: 1.1rem; line-height: 1;">×</button>
+                </div>
+
+                <div style="display: flex; gap: 0.6rem;">
+                    <select name="proficiency_level" required style="flex: 1; padding: 0.6rem 0.8rem; border: 1px solid #D9D3CB; border-radius: 6px; font-family: inherit;">
+                        <option value="Beginner">Beginner</option>
+                        <option value="Intermediate" selected>Intermediate</option>
+                        <option value="Advanced">Advanced</option>
+                    </select>
+                    <button type="submit" style="background: #B85042; color: #fff; padding: 0.6rem 1.5rem; border: none; border-radius: 6px; font-family: inherit; font-weight: 500; cursor: pointer;">Add</button>
+                </div>
+            </form>
+
+            <script>
+                (function() {
+                    const allSkills = [
+                        @foreach ($skillsByCategory as $category => $skills)
                             @foreach ($skills as $skill)
                                 @if (!in_array($skill->skill_id, $userSkillIds))
-                                    <option value="{{ $skill->skill_id }}">{{ $skill->skill_name }}</option>
+                                    { id: {{ $skill->skill_id }}, name: "{{ addslashes($skill->skill_name) }}", category: "{{ addslashes($category) }}" },
                                 @endif
                             @endforeach
-                        </optgroup>
-                    @endforeach
-                </select>
-                <select name="proficiency_level" required>
-                    <option value="Beginner">Beginner</option>
-                    <option value="Intermediate" selected>Intermediate</option>
-                    <option value="Advanced">Advanced</option>
-                </select>
-                <button type="submit">Add</button>
-            </form>
+                        @endforeach
+                    ];
+
+                    const search = document.getElementById('skill-search');
+                    const results = document.getElementById('skill-results');
+                    const selectedDisplay = document.getElementById('selected-skill-display');
+                    const selectedName = document.getElementById('selected-skill-name');
+                    const selectedId = document.getElementById('selected-skill-id');
+                    const clearBtn = document.getElementById('clear-selection');
+
+                    function renderResults(term) {
+                        term = (term || '').toLowerCase().trim();
+
+                        let matches;
+                        if (term === '') {
+                            matches = allSkills.slice(0, 30);
+                        } else {
+                            matches = allSkills.filter(s =>
+                                s.name.toLowerCase().includes(term) ||
+                                s.category.toLowerCase().includes(term)
+                            );
+                        }
+
+                        if (matches.length === 0) {
+                            results.innerHTML = '<div style="padding: 0.8rem; color: #5C544F; font-style: italic;">No matches found</div>';
+                            results.style.display = 'block';
+                            return;
+                        }
+
+                        const byCategory = {};
+                        matches.forEach(s => {
+                            if (!byCategory[s.category]) byCategory[s.category] = [];
+                            byCategory[s.category].push(s);
+                        });
+
+                        let html = '';
+                        for (const cat in byCategory) {
+                            html += '<div style="padding: 0.4rem 0.8rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #B85042; font-weight: 600; background: #F3EEE6;">' + cat + '</div>';
+                            byCategory[cat].forEach(s => {
+                                html += '<div class="skill-option" data-id="' + s.id + '" data-name="' + s.name + '" style="padding: 0.6rem 0.8rem; cursor: pointer; border-bottom: 1px solid #F3EEE6;">' + s.name + '</div>';
+                            });
+                        }
+                        results.innerHTML = html;
+                        results.style.display = 'block';
+                    }
+
+                    // Use mousedown — fires BEFORE blur, so selection registers
+                    results.addEventListener('mousedown', function(e) {
+                        const opt = e.target.closest('.skill-option');
+                        if (!opt) return;
+                        e.preventDefault();
+
+                        selectedId.value = opt.dataset.id;
+                        selectedName.textContent = opt.dataset.name;
+                        selectedDisplay.style.display = 'block';
+                        search.value = '';
+                        results.style.display = 'none';
+                    });
+
+                    results.addEventListener('mouseover', function(e) {
+                        const opt = e.target.closest('.skill-option');
+                        if (opt) opt.style.background = '#FBF7F2';
+                    });
+                    results.addEventListener('mouseout', function(e) {
+                        const opt = e.target.closest('.skill-option');
+                        if (opt) opt.style.background = '#fff';
+                    });
+
+                    search.addEventListener('focus', function() { renderResults(this.value); });
+                    search.addEventListener('input', function() { renderResults(this.value); });
+                    search.addEventListener('blur', function() {
+                        setTimeout(function() { results.style.display = 'none'; }, 250);
+                    });
+
+                    clearBtn.addEventListener('click', function() {
+                        selectedId.value = '';
+                        selectedDisplay.style.display = 'none';
+                        search.focus();
+                    });
+
+                    document.getElementById('add-skill-form').addEventListener('submit', function(e) {
+                        if (!selectedId.value) {
+                            e.preventDefault();
+                            alert('Please select a skill first.');
+                        }
+                    });
+                })();
+            </script>
         </div>
 
         {{-- Browse skills by category --}}
