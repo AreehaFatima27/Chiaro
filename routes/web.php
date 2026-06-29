@@ -38,6 +38,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/jobs/{job_id}/apply', [JobController::class, 'apply'])->name('jobs.apply');
 
     Route::get('/applications', [JobController::class, 'myApplications'])->name('applications.mine');
+    // Profile routes
+    Route::get('/profile', [\App\Http\Controllers\ProfileController::class, 'index'])->name('profile');
+    Route::post('/profile/basic', [\App\Http\Controllers\ProfileController::class, 'updateBasic'])->name('profile.basic');
+    Route::post('/profile/education', [\App\Http\Controllers\ProfileController::class, 'addEducation'])->name('profile.education.add');
+    Route::post('/profile/education/{education_id}/remove', [\App\Http\Controllers\ProfileController::class, 'removeEducation'])->name('profile.education.remove');
+    Route::post('/profile/work', [\App\Http\Controllers\ProfileController::class, 'addWork'])->name('profile.work.add');
+    Route::post('/profile/work/{work_id}/remove', [\App\Http\Controllers\ProfileController::class, 'removeWork'])->name('profile.work.remove');
 });
 
 // Recruiter protected routes

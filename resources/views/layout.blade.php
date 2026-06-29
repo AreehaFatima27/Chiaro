@@ -31,6 +31,7 @@
                     @if(auth()->user()->role === 'jobseeker')
                         <li><a href="{{ route('dashboard') }}" class="nav-link">Dashboard</a></li>
                         <li><a href="{{ route('skills') }}" class="nav-link">My Skills</a></li>
+                        <li><a href="{{ route('profile') }}" class="nav-link">My Profile</a></li>
                         <li><a href="{{ route('applications.mine') }}" class="nav-link">Applications</a></li>
                     @elseif(auth()->user()->role === 'recruiter' && auth()->user()->status === 'active')
                         <li><a href="{{ route('recruiter.dashboard') }}" class="nav-link">Dashboard</a></li>
