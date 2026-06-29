@@ -164,7 +164,7 @@ public function getCandidatesForJob($jobId, $minMatchPercentage = 30)
     $candidates = DB::select("
         SELECT user_id, full_name, email, created_at
         FROM users
-        WHERE role = 'jobseeker' AND status = 'active'
+        WHERE role = 'jobseeker' AND status = 'active' AND is_premium = TRUE
     ");
 
     $results = [];

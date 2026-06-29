@@ -14,14 +14,18 @@ class User extends Authenticatable
     public $timestamps = false;
 
     protected $fillable = [
-        'full_name',
-        'email',
-        'password_hash',
-        'role',
-        'status',
-        'company_name',
-        'location',
-    ];
+    'full_name',
+    'email',
+    'password_hash',
+    'role',
+    'status',
+    'company_name',
+    'phone',
+    'bio',
+    'linkedin_url',
+    'github_url',
+    'is_premium',
+];
 
     protected $hidden = [
         'password_hash',

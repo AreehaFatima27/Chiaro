@@ -45,6 +45,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/profile/education/{education_id}/remove', [\App\Http\Controllers\ProfileController::class, 'removeEducation'])->name('profile.education.remove');
     Route::post('/profile/work', [\App\Http\Controllers\ProfileController::class, 'addWork'])->name('profile.work.add');
     Route::post('/profile/work/{work_id}/remove', [\App\Http\Controllers\ProfileController::class, 'removeWork'])->name('profile.work.remove');
+    Route::get('/upgrade', [\App\Http\Controllers\UpgradeController::class, 'show'])->name('upgrade');
+    Route::post('/upgrade/activate', [\App\Http\Controllers\UpgradeController::class, 'activate'])->name('upgrade.activate');
+    Route::post('/upgrade/cancel', [\App\Http\Controllers\UpgradeController::class, 'cancel'])->name('upgrade.cancel');
 });
 
 // Recruiter protected routes
