@@ -1,65 +1,95 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Register</title>
-    <style>
-        body { font-family: sans-serif; max-width: 400px; margin: 50px auto; padding: 20px; }
-        input { display: block; width: 100%; padding: 10px; margin: 8px 0; box-sizing: border-box; }
-        button { padding: 10px 20px; cursor: pointer; }
-        .error { color: red; font-size: 0.9em; }
-        .password-wrap { position: relative; }
-        .password-wrap input { padding-right: 70px; }
-        .toggle-pw {
-            position: absolute;
-            right: 8px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: none;
-            border: none;
-            color: #555;
-            cursor: pointer;
-            font-size: 0.85em;
-            padding: 4px 8px;
-        }
-    </style>
-</head>
-<body>
-    <h2>Create Account</h2>
+@extends('layout')
 
-    @if ($errors->any())
-        <div class="error">
-            @foreach ($errors->all() as $error)
-                <p>{{ $error }}</p>
-            @endforeach
-        </div>
-    @endif
+@section('title', 'Sign up')
+
+@section('content')
+<div class="auth-card">
+    <div class="auth-header">
+        <h1 class="auth-title">Create your account</h1>
+        <p class="auth-subtitle">Start matching with jobs in 2 minutes.</p>
+    </div>
 
     <form method="POST" action="{{ route('register') }}">
         @csrf
-        <input type="text" name="full_name" placeholder="Full name" value="{{ old('full_name') }}" required>
-        <input type="email" name="email" placeholder="Email" value="{{ old('email') }}" required>
 
-        <div class="password-wrap">
-            <input type="password" name="password" id="reg-password" placeholder="Password" required>
-            <button type="button" class="toggle-pw" onclick="togglePw('reg-password', this)">Show</button>
+        <div class="form-group">
+            <label for="full_name" class="form-label">Full name</label>
+            <input
+                type="text"
+                id="full_name"
+                name="full_name"
+                class="form-input"
+                value="{{ old('full_name') }}"
+                placeholder="Your full name"
+                required
+                autofocus
+            >
         </div>
 
-        <button type="submit">Register</button>
+        <div class="form-group">
+            <label for="email" class="form-label">Email</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                class="form-input"
+                value="{{ old('email') }}"
+                placeholder="you@example.com"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="password" class="form-label">Password</label>
+            <div style="position: relative;">
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    class="form-input"
+                    placeholder="At least 6 characters"
+                    required
+                    minlength="6"
+                    style="padding-right: 70px;"
+                >
+                <button
+                    type="button"
+                    onclick="togglePw('password', this)"
+                    style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--color-text-muted); cursor: pointer; font-size: 0.8rem; font-family: var(--font-sans);"
+                >Show</button>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-primary btn-full btn-lg">Create account</button>
     </form>
 
-    <p>Already have an account? <a href="{{ route('login') }}">Sign in</a></p>
+    <div class="auth-divider">
+        Already have an account?
+    </div>
 
-    <script>
-        function togglePw(id, btn) {
-            const input = document.getElementById(id);
-            if (input.type === 'password') {
-                input.type = 'text';
-                btn.textContent = 'Hide';
-            } else {
-                input.type = 'password';
-                btn.textContent = 'Show';
-            }
-        }
-    </script>
-</body>
-</html>
+    <div class="text-center">
+        <a href="{{ route('login') }}" class="btn-ghost btn-sm">Sign in</a>
+    </div>
+
+    <hr class="divider" style="margin-block: var(--space-lg);">
+
+    <p class="text-center text-small text-muted">
+        Hiring instead? <a href="{{ route('recruiter.register') }}">Sign up as recruiter</a>
+    </p>
+</div>
+@endsection
+
+@section('scripts')
+<script>
+function togglePw(id, btn) {
+    const i = document.getElementById(id);
+    if (i.type === 'password') {
+        i.type = 'text';
+        btn.textContent = 'Hide';
+    } else {
+        i.type = 'password';
+        btn.textContent = 'Show';
+    }
+}
+</script>
+@endsection

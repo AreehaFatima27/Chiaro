@@ -1,77 +1,133 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Recruiter Dashboard — Chiaro</title>
-    <style>
-        body { font-family: -apple-system, sans-serif; background: #FBF7F2; color: #2A2422; margin: 0; line-height: 1.6; }
-        .nav { background: #fff; border-bottom: 1px solid #D9D3CB; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
-        .nav a { color: #2A2422; text-decoration: none; margin-left: 1.5rem; }
-        .nav-brand { font-weight: 600; color: #B85042; font-size: 1.2rem; }
-        .logout-btn { background: none; border: 1px solid #D9D3CB; padding: 0.4rem 1rem; border-radius: 6px; cursor: pointer; font-family: inherit; color: #2A2422; }
-        .container { max-width: 900px; margin: 2rem auto; padding: 0 2rem; }
-        h1 { font-size: 1.8rem; margin-bottom: 0.3rem; }
-        .subtitle { color: #5C544F; margin-bottom: 2rem; }
-        .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 2rem; }
-        .stat-card { background: #fff; border: 1px solid #D9D3CB; padding: 1.2rem 1.5rem; border-radius: 12px; }
-        .stat-num { font-size: 2rem; font-weight: 600; color: #B85042; }
-        .stat-label { color: #5C544F; font-size: 0.9rem; }
-        .post-btn { display: inline-block; background: #B85042; color: #fff; padding: 0.7rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: 500; margin-bottom: 1.5rem; }
-        .post-btn:hover { background: #A04535; }
-        .alert { background: #DCEEDB; color: #2D5B2C; padding: 0.7rem 1rem; border-radius: 8px; margin-bottom: 1rem; }
-        .job-card { background: #fff; border: 1px solid #D9D3CB; border-radius: 12px; padding: 1.2rem 1.5rem; margin-bottom: 0.8rem; display: flex; justify-content: space-between; align-items: center; }
-        .job-title { font-weight: 600; }
-        .job-meta { color: #5C544F; font-size: 0.85rem; margin-top: 0.2rem; }
-        .empty { color: #5C544F; font-style: italic; padding: 2rem; text-align: center; background: #fff; border-radius: 12px; border: 1px dashed #D9D3CB; }
-    </style>
-</head>
-<body>
-    <nav class="nav">
-        <span class="nav-brand">Chiaro · Recruiter</span>
+@extends('layout')
+
+@section('title', 'Dashboard')
+
+@section('content')
+<div class="container">
+
+    @php
+        $hasSkills = collect($jobs)->sum(fn($j) => count($j['matched_skills'])) > 0;
+    @endphp
+
+    {{-- Page Header --}}
+    <div class="dashboard-header">
         <div>
-            <a href="{{ route('recruiter.dashboard') }}">Dashboard</a>
-            <a href="{{ route('recruiter.jobs.new') }}">Post Job</a>
-            <form method="POST" action="{{ route('logout') }}" style="display:inline;">
-                @csrf
-                <button class="logout-btn" type="submit">Logout</button>
-            </form>
+            <h1 class="dashboard-title">Hi {{ $name }} 👋</h1>
+            @if ($hasSkills)
+                <p class="text-muted">Here are jobs matched to your skills, ranked by best fit.</p>
+            @else
+                <p class="text-muted">Browse available jobs across all industries.</p>
+            @endif
         </div>
-    </nav>
-
-    <div class="container">
-        <h1>Welcome, {{ $name }} 👋</h1>
-        <p class="subtitle">{{ $company }}</p>
-
-        @if (session('success'))<div class="alert">{{ session('success') }}</div>@endif
-
-        <div class="stats">
-            <div class="stat-card">
-                <div class="stat-num">{{ $totalJobs }}</div>
-                <div class="stat-label">Posted jobs</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-num">{{ $totalApps }}</div>
-                <div class="stat-label">Total applications</div>
-            </div>
-        </div>
-
-        <a href="{{ route('recruiter.jobs.new') }}" class="post-btn">+ Post a New Job</a>
-
-        <h2>Your Posted Jobs</h2>
-
-        @forelse ($jobs as $job)
-        <div class="job-card">
-          <div style="flex: 1;">
-            <div class="job-title">{{ $job->title }}</div>
-            <div class="job-meta">{{ $job->location }} · {{ $job->job_type }} · {{ $job->app_count }} applications</div>
-          </div>
-        <div style="display: flex; gap: 0.5rem;">
-            <a href="{{ route('recruiter.jobs.applications', $job->job_id) }}" style="background: #fff; color: #B85042; border: 1px solid #B85042; padding: 0.5rem 1rem; border-radius: 8px; text-decoration: none; font-weight: 500; font-size: 0.85rem; white-space: nowrap;">Applications ({{ $job->app_count }})</a>
-            <a href="{{ route('recruiter.jobs.bench', $job->job_id) }}" style="background: #B85042; color: #fff; padding: 0.5rem 1rem; border-radius: 8px; text-decoration: none; font-weight: 500; font-size: 0.85rem; white-space: nowrap;">★ View Bench</a>
-        </div>
-        </div>
-        @empty
-            <div class="empty">You haven't posted any jobs yet. <br>Click "Post a New Job" to get started.</div>
-        @endforelse
     </div>
-</body>
-</html>
+
+    {{-- No skills banner (only shown if user has no skills) --}}
+    @if (!$hasSkills)
+        <div class="card mb-lg" style="border-left: 3px solid var(--color-primary); background: #FFFAF8;">
+            <h3 class="card-title" style="color: var(--color-primary); margin-bottom: var(--space-xs);">
+                Add your skills to see matched jobs
+            </h3>
+            <p class="text-muted text-small mb-md">
+                Once you add skills to your profile, Chiaro will rank jobs by how well they fit you and show what you're missing.
+            </p>
+            <a href="{{ route('skills') }}" class="btn-primary btn-sm">Add skills now</a>
+        </div>
+    @endif
+
+    {{-- Stats row --}}
+    @if ($hasSkills)
+        @php
+            $high = collect($jobs)->filter(fn($j) => $j['match_percentage'] >= 70)->count();
+            $mid  = collect($jobs)->filter(fn($j) => $j['match_percentage'] >= 40 && $j['match_percentage'] < 70)->count();
+            $total = count($jobs);
+        @endphp
+        <div class="stats-row" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="stat-card">
+                <span class="stat-number">{{ $total }}</span>
+                <span class="stat-label">Jobs available</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" style="color: var(--color-match-high);">{{ $high }}</span>
+                <span class="stat-label">Strong matches (70%+)</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" style="color: var(--color-match-mid);">{{ $mid }}</span>
+                <span class="stat-label">Good matches (40-69%)</span>
+            </div>
+        </div>
+    @endif
+
+    {{-- Job listings --}}
+    <div class="section">
+        <h2 class="section-title">
+            @if ($hasSkills) Matched jobs @else All jobs ({{ count($jobs) }} available) @endif
+        </h2>
+
+        <div class="job-list">
+            @forelse ($jobs as $job)
+                <a href="{{ route('jobs.show', $job['job_id']) }}" style="text-decoration: none; color: inherit; display: block;">
+                    <div class="job-card">
+
+                        <div class="job-card-top">
+                            <div class="job-info">
+                                <h3 class="job-title">{{ $job['title'] }}</h3>
+                                <p class="job-company">{{ $job['company'] }}</p>
+                                <p class="job-meta">📍 {{ $job['location'] }} · 💼 {{ $job['job_type'] }}</p>
+                            </div>
+
+                            @if ($hasSkills)
+                                @php
+                                    $pct = $job['match_percentage'];
+                                    $cls = $pct >= 70 ? 'badge-match-high' : ($pct >= 40 ? 'badge-match-mid' : 'badge-match-low');
+                                @endphp
+                                <div class="match-badge {{ $cls }}">{{ $pct }}% match</div>
+                            @endif
+                        </div>
+
+                        {{-- Matched skills --}}
+                        @if ($hasSkills && count($job['matched_skills']) > 0)
+                            <div style="margin-bottom: var(--space-sm);">
+                                <p class="text-small text-muted" style="margin-bottom: var(--space-xs);">✓ You have:</p>
+                                <div class="job-skills">
+                                    @foreach ($job['matched_skills'] as $s)
+                                        <span class="badge badge-success">{{ $s }}</span>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+
+                        {{-- Missing skills --}}
+                        @if ($hasSkills && count($job['missing_skills']) > 0)
+                            <div style="margin-bottom: var(--space-sm);">
+                                <p class="text-small text-muted" style="margin-bottom: var(--space-xs);">✗ You need:</p>
+                                <div class="job-skills">
+                                    @foreach ($job['missing_skills'] as $s)
+                                        <span class="badge badge-danger">{{ $s }}</span>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+
+                        {{-- If user has no skills, show all required as neutral --}}
+                        @if (!$hasSkills && count($job['missing_skills']) > 0)
+                            <div>
+                                <p class="text-small text-muted" style="margin-bottom: var(--space-xs);">Required skills:</p>
+                                <div class="job-skills">
+                                    @foreach ($job['missing_skills'] as $s)
+                                        <span class="badge">{{ $s }}</span>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+
+                    </div>
+                </a>
+            @empty
+                <div class="card text-center">
+                    <p class="text-muted">No jobs available right now.</p>
+                </div>
+            @endforelse
+        </div>
+    </div>
+</div>
+@endsection

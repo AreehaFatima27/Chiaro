@@ -1,55 +1,112 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Recruiter Sign Up — Chiaro</title>
-    <style>
-        body { font-family: -apple-system, sans-serif; background: #FBF7F2; color: #2A2422; max-width: 460px; margin: 50px auto; padding: 20px; line-height: 1.6; }
-        h2 { color: #B85042; }
-        .info-box { background: #FAEEDA; border-left: 4px solid #C97B3F; color: #7A4E1F; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.9rem; }
-        input { display: block; width: 100%; padding: 10px; margin: 8px 0; box-sizing: border-box; border: 1px solid #D9D3CB; border-radius: 6px; font-family: inherit; }
-        button { padding: 10px 20px; cursor: pointer; background: #B85042; color: #fff; border: none; border-radius: 6px; font-weight: 500; }
-        button:hover { background: #A04535; }
-        .error { color: #A04545; font-size: 0.9em; }
-        .password-wrap { position: relative; }
-        .password-wrap input { padding-right: 70px; }
-        .toggle-pw { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #555; cursor: pointer; font-size: 0.85em; padding: 4px 8px; }
-        a { color: #B85042; }
-    </style>
-</head>
-<body>
-    <h2>Become a recruiter</h2>
+@extends('layout')
 
-    <div class="info-box">
+@section('title', 'Become a recruiter')
+
+@section('content')
+<div class="auth-card">
+    <div class="auth-header">
+        <h1 class="auth-title">Become a recruiter</h1>
+        <p class="auth-subtitle">Post jobs and discover pre-matched verified candidates.</p>
+    </div>
+
+    <div class="alert alert-info mb-lg">
         Your account will be reviewed by our admin team before activation. You'll be notified once approved.
     </div>
 
-    @if ($errors->any())
-        <div class="error">
-            @foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach
-        </div>
-    @endif
-
     <form method="POST" action="{{ route('recruiter.register') }}">
         @csrf
-        <input type="text" name="full_name" placeholder="Your full name" value="{{ old('full_name') }}" required>
-        <input type="text" name="company_name" placeholder="Company name" value="{{ old('company_name') }}" required>
-        <input type="email" name="email" placeholder="Work email" value="{{ old('email') }}" required>
-        <div class="password-wrap">
-            <input type="password" name="password" id="rec-password" placeholder="Password" required>
-            <button type="button" class="toggle-pw" onclick="togglePw('rec-password', this)">Show</button>
+
+        <div class="form-group">
+            <label for="full_name" class="form-label">Your full name</label>
+            <input
+                type="text"
+                id="full_name"
+                name="full_name"
+                class="form-input"
+                value="{{ old('full_name') }}"
+                placeholder="Your name"
+                required
+                autofocus
+            >
         </div>
-        <button type="submit">Submit for approval</button>
+
+        <div class="form-group">
+            <label for="company_name" class="form-label">Company name</label>
+            <input
+                type="text"
+                id="company_name"
+                name="company_name"
+                class="form-input"
+                value="{{ old('company_name') }}"
+                placeholder="e.g. TechCorp PK"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="email" class="form-label">Work email</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                class="form-input"
+                value="{{ old('email') }}"
+                placeholder="hr@yourcompany.com"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="password" class="form-label">Password</label>
+            <div style="position: relative;">
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    class="form-input"
+                    placeholder="At least 6 characters"
+                    required
+                    minlength="6"
+                    style="padding-right: 70px;"
+                >
+                <button
+                    type="button"
+                    onclick="togglePw('password', this)"
+                    style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--color-text-muted); cursor: pointer; font-size: 0.8rem; font-family: var(--font-sans);"
+                >Show</button>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-primary btn-full btn-lg">Submit for approval</button>
     </form>
 
-    <p>Looking for a job instead? <a href="{{ route('register') }}">Sign up as jobseeker</a></p>
-    <p>Already have an account? <a href="{{ route('login') }}">Sign in</a></p>
+    <div class="auth-divider">
+        Already have an account?
+    </div>
 
-    <script>
-        function togglePw(id, btn) {
-            const i = document.getElementById(id);
-            if (i.type === 'password') { i.type = 'text'; btn.textContent = 'Hide'; }
-            else { i.type = 'password'; btn.textContent = 'Show'; }
-        }
-    </script>
-</body>
-</html>
+    <div class="text-center">
+        <a href="{{ route('login') }}" class="btn-ghost btn-sm">Sign in</a>
+    </div>
+
+    <hr class="divider" style="margin-block: var(--space-lg);">
+
+    <p class="text-center text-small text-muted">
+        Looking for a job? <a href="{{ route('register') }}">Sign up as jobseeker</a>
+    </p>
+</div>
+@endsection
+
+@section('scripts')
+<script>
+function togglePw(id, btn) {
+    const i = document.getElementById(id);
+    if (i.type === 'password') {
+        i.type = 'text';
+        btn.textContent = 'Hide';
+    } else {
+        i.type = 'password';
+        btn.textContent = 'Show';
+    }
+}
+</script>
+@endsection
