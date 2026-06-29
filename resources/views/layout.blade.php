@@ -97,7 +97,7 @@
         <div class="footer-inner">
             <span class="footer-logo">Chiaro</span>
             <p class="footer-tagline">Match. Learn. Land.</p>
-            <p class="footer-copy">&copy; {{ date('Y') }} Chiaro · A 4th-semester project by Areeha Fatima &amp; Saba Khalil at UMT Sialkot</p>
+            <p class="footer-copy">&copy; {{ date('Y') }} Chiaro · Project by Areeha Fatima &amp; Saba Khalil </p>
         </div>
     </footer>
 
