@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\DB;
 
 class SkillController extends Controller
 {
+    // Maximum number of skills a user can have
+    const MAX_SKILLS = 10;
+
     public function index()
     {
         $userId = Auth::id();
@@ -37,6 +40,7 @@ class SkillController extends Controller
             'skillsByCategory' => $skillsByCategory,
             'userSkills'       => $userSkills,
             'userSkillIds'     => $userSkillIds,
+            'maxSkills'        => self::MAX_SKILLS,
         ]);
     }
 
@@ -49,7 +53,24 @@ class SkillController extends Controller
 
         $userId = Auth::id();
 
-        // Insert if not already exists
+        // Check current skill count
+        $currentCount = DB::scalar("
+            SELECT COUNT(*) FROM user_skills WHERE user_id = ?
+        ", [$userId]);
+
+        // Check if this skill is already added (so updates dont count as new)
+        $alreadyExists = DB::scalar("
+            SELECT COUNT(*) FROM user_skills WHERE user_id = ? AND skill_id = ?
+        ", [$userId, $validated['skill_id']]);
+
+        // Enforce the cap, but allow updates to existing skills
+        if ($currentCount >= self::MAX_SKILLS && !$alreadyExists) {
+            return redirect()->route('skills')->with('error',
+                'You have reached the limit of ' . self::MAX_SKILLS . ' skills. Remove a skill before adding a new one.'
+            );
+        }
+
+        // Insert if not already exists, or update proficiency
         DB::statement("
             INSERT INTO user_skills (user_id, skill_id, proficiency_level)
             VALUES (?, ?, ?)
@@ -57,7 +78,7 @@ class SkillController extends Controller
             SET proficiency_level = EXCLUDED.proficiency_level
         ", [$userId, $validated['skill_id'], $validated['proficiency_level']]);
 
-        return redirect()->route('skills')->with('success', 'Skill added!');
+        return redirect()->route('skills')->with('success', 'Skill added.');
     }
 
     public function remove(Request $request)
